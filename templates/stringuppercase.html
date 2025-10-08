@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>String Uppercase Converter | Marvin Cardona</title>
+    <style>
+        /* BASE STYLES & DARK THEME */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        html {
+            scroll-behavior: smooth;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #000; /* Dark background */
+            color: #fff; 
+            min-height: 100vh; 
+        }
+        
+        /* Navigation Bar (Copied from index.html Dark Theme) */
+        nav {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            padding: 20px 40px; 
+            background: rgba(0, 0, 0, 0.7); /* Slightly transparent dark nav */
+            text-align: right; 
+            z-index: 1000; 
+        }
+        nav ul {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: flex-end; /* Align links to the right */
+        }
+        nav ul li {
+            margin-left: 30px;
+        }
+        nav ul li a {
+            color: white;
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 1em;
+            transition: color 0.3s;
+        }
+        nav ul li a:hover {
+            color: #00aaff;
+        }
+
+        /* FULLSCREEN VIDEO STYLING */
+        #bg-video {
+            position: fixed; 
+            top: 50%;
+            left: 50%;
+            min-width: 100%; 
+            min-height: 100%; 
+            width: auto;
+            height: auto;
+            z-index: -100; 
+            transform: translate(-50%, -50%); 
+            filter: brightness(0.2); /* Very dark for contrast */
+        }
+
+        /* PROJECT CONTENT CONTAINER */
+        #project-content {
+            /* Semi-transparent dark overlay to make text pop */
+            background-color: rgba(10, 10, 10, 0.85); 
+            color: white; 
+            
+            /* Center vertically and horizontally on the screen */
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            
+            padding: 40px;
+            border-radius: 10px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+            max-width: 600px;
+            width: 90%;
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        h1 {
+            color: #00aaff; /* Accent color for the title */
+            margin-bottom: 10px;
+            font-size: 2em;
+        }
+        
+        p {
+            color: #ccc;
+            margin-bottom: 25px;
+        }
+
+        /* Form Element Styling (Minimal Dark Style) */
+        input[type="text"] {
+            width: 100%;
+            padding: 12px;
+            margin: 15px 0;
+            border-radius: 5px;
+            border: 1px solid #00aaff; /* Accent border */
+            background-color: #222; /* Darker input background */
+            color: white;
+            box-sizing: border-box;
+            font-size: 1em;
+            transition: border-color 0.3s;
+        }
+        
+        input[type="text"]:focus {
+            outline: none;
+            border-color: #55ccff;
+        }
+        
+        button {
+            background-color: #00aaff;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            border: none;
+            padding: 12px;
+            width: 100%;
+            border-radius: 5px;
+            transition: background-color 0.3s;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        button:hover {
+            background-color: #0088cc;
+        }
+
+        /* Result Area Styling */
+        #result {
+            margin-top: 30px;
+            padding: 15px;
+            border: 1px solid #555;
+            border-radius: 5px;
+            background-color: #1a1a1a;
+            text-align: left;
+            font-weight: 500;
+        }
+        
+        #outputString {
+            color: #00aaff; /* Accent color for the result text */
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+    <video autoplay muted loop playsinline id="bg-video">
+        <source src="{{ url_for('static', filename='background.mp4') }}" type="video/mp4" /> 
+        Your browser does not support the video tag.
+    </video>
+
+    <nav>
+        <ul>
+            <li><a href="{{ url_for('index') }}#home">Home</a></li>
+            <li><a href="{{ url_for('index') }}#profile">Profile</a></li>
+            <li><a href="{{ url_for('index') }}#works">Works</a></li>
+            <li><a href="{{ url_for('index') }}#contact">Contact</a></li>
+        </ul>
+    </nav>
+
+    <div id="project-content">
+        <h1>String Uppercase Converter</h1>
+        <p>Type any string below and click 'Convert' to instantly see its uppercase version.</p>
+
+        <form id="uppercaseForm">
+            <input type="text" id="inputString" placeholder="Enter string here..." required>
+            <button type="submit">Convert to Uppercase</button>
+        </form>
+
+        <div id="result">
+            Converted Result: 
+            <span id="outputString">[Waiting for input]</span>
+        </div>
+    </div>
+    
+    <script>
+        document.getElementById('uppercaseForm').addEventListener('submit', function(event) {
+            // Prevent the page from reloading
+            event.preventDefault();
+            
+            const input = document.getElementById('inputString').value;
+            const uppercase = input.toUpperCase();
+            
+            document.getElementById('outputString').textContent = uppercase;
+        });
+    </script>
+
+</body>
+</html>

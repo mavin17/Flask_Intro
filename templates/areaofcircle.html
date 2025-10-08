@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Area of a Circle Calculator | Marvin Cardona</title>
+    <style>
+        /* BASE STYLES & DARK THEME */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        html {
+            scroll-behavior: smooth;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #000; 
+            color: #fff; 
+            min-height: 100vh; 
+        }
+        
+        /* Navigation Bar */
+        nav {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            padding: 20px 40px; 
+            background: rgba(0, 0, 0, 0.7); 
+            text-align: right; 
+            z-index: 1000; 
+        }
+        nav ul {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: flex-end;
+        }
+        nav ul li {
+            margin-left: 30px;
+        }
+        nav ul li a {
+            color: white;
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 1em;
+            transition: color 0.3s;
+        }
+        nav ul li a:hover {
+            color: #00aaff;
+        }
+
+        /* FULLSCREEN VIDEO STYLING */
+        #bg-video {
+            position: fixed; 
+            top: 50%;
+            left: 50%;
+            min-width: 100%; 
+            min-height: 100%; 
+            width: auto;
+            height: auto;
+            z-index: -100; 
+            transform: translate(-50%, -50%); 
+            filter: brightness(0.2); 
+        }
+
+        /* PROJECT CONTENT CONTAINER */
+        #project-content {
+            background-color: rgba(10, 10, 10, 0.85); 
+            color: white; 
+            
+            /* Center vertically and horizontally */
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            
+            padding: 40px;
+            border-radius: 10px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+            max-width: 600px;
+            width: 90%;
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        h1 {
+            color: #00aaff;
+            margin-bottom: 10px;
+            font-size: 2em;
+        }
+        
+        p {
+            color: #ccc;
+            margin-bottom: 25px;
+        }
+        
+        /* Input Selection Group (Radio Buttons) */
+        .selection-group {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-bottom: 25px;
+            color: #ccc;
+            font-weight: 500;
+        }
+        
+        /* Form Element Styling */
+        input[type="number"] {
+            width: 100%;
+            padding: 12px;
+            margin: 15px 0;
+            border-radius: 5px;
+            border: 1px solid #00aaff; 
+            background-color: #222; 
+            color: white;
+            box-sizing: border-box;
+            font-size: 1em;
+            transition: border-color 0.3s;
+        }
+        
+        input[type="number"]:focus {
+            outline: none;
+            border-color: #55ccff;
+        }
+
+        /* Input Label Styling */
+        label {
+            display: block;
+            text-align: left;
+            margin-bottom: 5px;
+            font-weight: 500;
+            color: #ccc;
+        }
+        
+        button {
+            background-color: #00aaff;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            border: none;
+            padding: 12px;
+            width: 100%;
+            border-radius: 5px;
+            transition: background-color 0.3s;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-top: 10px;
+        }
+        
+        button:hover {
+            background-color: #0088cc;
+        }
+
+        /* Result Area Styling */
+        #result {
+            margin-top: 30px;
+            padding: 15px;
+            border: 1px solid #555;
+            border-radius: 5px;
+            background-color: #1a1a1a;
+            text-align: left;
+            font-weight: 500;
+        }
+        
+        #outputArea {
+            color: #00aaff;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+    <video autoplay muted loop playsinline id="bg-video">
+        <source src="{{ url_for('static', filename='background.mp4') }}" type="video/mp4" /> 
+        Your browser does not support the video tag.
+    </video>
+
+    <nav>
+        <ul>
+            <li><a href="{{ url_for('index') }}#home">Home</a></li>
+            <li><a href="{{ url_for('index') }}#profile">Profile</a></li>
+            <li><a href="{{ url_for('index') }}#works">Works</a></li>
+            <li><a href="{{ url_for('index') }}#contact">Contact</a></li>
+        </ul>
+    </nav>
+
+    <div id="project-content">
+        <h1>Area of a Circle Calculator</h1>
+        <p>Choose an input type and enter the value to calculate the area of the circle (A = pi • r^2).</p>
+
+        <form id="circleForm">
+            <div class="selection-group">
+                <label>
+                    <input type="radio" name="inputType" value="radius" id="radioRadius" checked> Radius (r)
+                </label>
+                <label>
+                    <input type="radio" name="inputType" value="diameter" id="radioDiameter"> Diameter (d)
+                </label>
+            </div>
+            
+            <div id="inputRadiusContainer">
+                <label for="inputValue">Radius (r):</label>
+                <input type="number" id="inputValueRadius" placeholder="Enter radius length" step="any" required>
+            </div>
+            
+            <div id="inputDiameterContainer" style="display:none;">
+                <label for="inputValue">Diameter (d):</label>
+                <input type="number" id="inputValueDiameter" placeholder="Enter diameter length" step="any" disabled>
+            </div>
+
+            <button type="submit">Calculate Area</button>
+        </form>
+
+        <div id="result">
+            Calculated Area: 
+            <span id="outputArea">[Waiting for input]</span>
+        </div>
+    </div>
+    
+    <script>
+        const form = document.getElementById('circleForm');
+        const radioRadius = document.getElementById('radioRadius');
+        const radioDiameter = document.getElementById('radioDiameter');
+        const inputRadiusContainer = document.getElementById('inputRadiusContainer');
+        const inputDiameterContainer = document.getElementById('inputDiameterContainer');
+        const inputRadius = document.getElementById('inputValueRadius');
+        const inputDiameter = document.getElementById('inputValueDiameter');
+        const outputArea = document.getElementById('outputArea');
+
+        // Function to toggle inputs based on radio selection
+        function toggleInput() {
+            if (radioRadius.checked) {
+                inputRadiusContainer.style.display = 'block';
+                inputDiameterContainer.style.display = 'none';
+                inputRadius.disabled = false;
+                inputDiameter.disabled = true;
+                inputDiameter.required = false;
+                inputRadius.required = true;
+                inputRadius.focus();
+            } else {
+                inputRadiusContainer.style.display = 'none';
+                inputDiameterContainer.style.display = 'block';
+                inputRadius.disabled = true;
+                inputDiameter.disabled = false;
+                inputDiameter.required = true;
+                inputRadius.required = false;
+                inputDiameter.focus();
+            }
+            // Clear result on input change
+            outputArea.textContent = '[Waiting for input]';
+            outputArea.style.color = '#00aaff';
+        }
+
+        radioRadius.addEventListener('change', toggleInput);
+        radioDiameter.addEventListener('change', toggleInput);
+
+
+        form.addEventListener('submit', function(event) {
+            event.preventDefault();
+            
+            const PI = Math.PI;
+            let area = 0;
+            let value = 0;
+            let isRadius = radioRadius.checked;
+
+            if (isRadius) {
+                value = parseFloat(inputRadius.value);
+            } else {
+                value = parseFloat(inputDiameter.value);
+            }
+
+            let resultText = '';
+
+            // Validation
+            if (isNaN(value) || value <= 0) {
+                resultText = 'Please enter a valid positive number.';
+                outputArea.style.color = '#c00'; // Red color for error
+            } else {
+                // Calculation: A = PI * r^2 or A = PI * (d/2)^2 = 0.25 * PI * d^2
+                if (isRadius) {
+                    area = PI * Math.pow(value, 2);
+                } else {
+                    // Calculate from Diameter
+                    area = 0.25 * PI * Math.pow(value, 2);
+                }
+                
+                resultText = area.toFixed(4); // Displaying to four decimal places
+                outputArea.style.color = '#00aaff'; // Blue color for success
+            }
+            
+            outputArea.textContent = resultText;
+        });
+
+        // Initialize state on load
+        toggleInput();
+    </script>
+
+</body>
+</html>

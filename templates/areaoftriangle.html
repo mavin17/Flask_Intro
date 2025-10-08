@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Area of a Triangle Calculator | Marvin Cardona</title>
+    <style>
+        /* BASE STYLES & DARK THEME */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        html {
+            scroll-behavior: smooth;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #000; 
+            color: #fff; 
+            min-height: 100vh; 
+        }
+        
+        /* Navigation Bar */
+        nav {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            padding: 20px 40px; 
+            background: rgba(0, 0, 0, 0.7); 
+            text-align: right; 
+            z-index: 1000; 
+        }
+        nav ul {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: flex-end;
+        }
+        nav ul li {
+            margin-left: 30px;
+        }
+        nav ul li a {
+            color: white;
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 1em;
+            transition: color 0.3s;
+        }
+        nav ul li a:hover {
+            color: #00aaff;
+        }
+
+        /* FULLSCREEN VIDEO STYLING */
+        #bg-video {
+            position: fixed; 
+            top: 50%;
+            left: 50%;
+            min-width: 100%; 
+            min-height: 100%; 
+            width: auto;
+            height: auto;
+            z-index: -100; 
+            transform: translate(-50%, -50%); 
+            filter: brightness(0.2); 
+        }
+
+        /* PROJECT CONTENT CONTAINER */
+        #project-content {
+            background-color: rgba(10, 10, 10, 0.85); 
+            color: white; 
+            
+            /* Center vertically and horizontally */
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            
+            padding: 40px;
+            border-radius: 10px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+            max-width: 600px;
+            width: 90%;
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        h1 {
+            color: #00aaff;
+            margin-bottom: 10px;
+            font-size: 2em;
+        }
+        
+        p {
+            color: #ccc;
+            margin-bottom: 25px;
+        }
+
+        /* Form Element Styling */
+        input[type="number"] { /* Changed type to number for numerical input */
+            width: 100%;
+            padding: 12px;
+            margin: 15px 0;
+            border-radius: 5px;
+            border: 1px solid #00aaff; 
+            background-color: #222; 
+            color: white;
+            box-sizing: border-box;
+            font-size: 1em;
+            transition: border-color 0.3s;
+        }
+        
+        input[type="number"]:focus {
+            outline: none;
+            border-color: #55ccff;
+        }
+
+        /* Input Label Styling */
+        label {
+            display: block;
+            text-align: left;
+            margin-bottom: 5px;
+            font-weight: 500;
+            color: #ccc;
+        }
+        
+        button {
+            background-color: #00aaff;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            border: none;
+            padding: 12px;
+            width: 100%;
+            border-radius: 5px;
+            transition: background-color 0.3s;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-top: 10px;
+        }
+        
+        button:hover {
+            background-color: #0088cc;
+        }
+
+        /* Result Area Styling */
+        #result {
+            margin-top: 30px;
+            padding: 15px;
+            border: 1px solid #555;
+            border-radius: 5px;
+            background-color: #1a1a1a;
+            text-align: left;
+            font-weight: 500;
+        }
+        
+        #outputArea {
+            color: #00aaff;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+    <video autoplay muted loop playsinline id="bg-video">
+        <source src="{{ url_for('static', filename='background.mp4') }}" type="video/mp4" /> 
+        Your browser does not support the video tag.
+    </video>
+
+    <nav>
+        <ul>
+            <li><a href="{{ url_for('index') }}#home">Home</a></li>
+            <li><a href="{{ url_for('index') }}#profile">Profile</a></li>
+            <li><a href="{{ url_for('index') }}#works">Works</a></li>
+            <li><a href="{{ url_for('index') }}#contact">Contact</a></li>
+        </ul>
+    </nav>
+
+    <div id="project-content">
+        <h1>Area of a Triangle Calculator</h1>
+        <p>Enter the base and height of the triangle to calculate its area ($A = \frac{1}{2}bh$).</p>
+
+        <form id="triangleForm">
+            <label for="inputBase">Base (b):</label>
+            <input type="number" id="inputBase" placeholder="Enter base length" step="any" required>
+            
+            <label for="inputHeight">Height (h):</label>
+            <input type="number" id="inputHeight" placeholder="Enter height length" step="any" required>
+
+            <button type="submit">Calculate Area</button>
+        </form>
+
+        <div id="result">
+            Calculated Area: 
+            <span id="outputArea">[Waiting for input]</span>
+        </div>
+    </div>
+    
+    <script>
+        document.getElementById('triangleForm').addEventListener('submit', function(event) {
+            event.preventDefault();
+            
+            // Get inputs and convert to floating point numbers
+            const base = parseFloat(document.getElementById('inputBase').value);
+            const height = parseFloat(document.getElementById('inputHeight').value);
+            
+            let resultText = '';
+
+            // Check if inputs are valid numbers
+            if (isNaN(base) || isNaN(height) || base <= 0 || height <= 0) {
+                resultText = 'Please enter valid positive numbers for Base and Height.';
+                document.getElementById('outputArea').style.color = '#c00'; // Red color for error
+            } else {
+                // Calculation: Area = 0.5 * base * height
+                const area = 0.5 * base * height;
+                resultText = area.toFixed(2); // Displaying to two decimal places
+                document.getElementById('outputArea').style.color = '#00aaff'; // Blue color for success
+            }
+            
+            document.getElementById('outputArea').textContent = resultText;
+        });
+    </script>
+
+</body>
+</html>
