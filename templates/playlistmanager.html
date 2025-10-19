@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Playlist Manager | Linked List Demo</title>
+    
+    <style>
+        /* BASE STYLES & DARK THEME (Minimal version of your project style) */
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #000; color: #fff; min-height: 100vh; }
+        
+        /* Navigation Bar (Minimal) */
+        nav { position: fixed; top: 0; width: 100%; padding: 20px 40px; background: rgba(0, 0, 0, 0.7); text-align: right; z-index: 1000; }
+        nav ul { list-style: none; display: flex; justify-content: flex-end; }
+        nav ul li { margin-left: 30px; }
+        nav ul li a { color: white; text-decoration: none; transition: color 0.3s; }
+        nav ul li a:hover { color: #00aaff; }
+
+        /* Fullscreen Video (Place a background.mp4 in your static folder) */
+        #bg-video { position: fixed; top: 50%; left: 50%; min-width: 100%; min-height: 100%; width: auto; height: auto; z-index: -100; transform: translate(-50%, -50%); filter: brightness(0.2); }
+
+        /* Project Container */
+        #project-content { 
+            background-color: rgba(10, 10, 10, 0.9); 
+            position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+            padding: 40px; border-radius: 10px; max-width: 800px; width: 90%;
+            display: flex; flex-direction: column; gap: 20px;
+            box-shadow: 0 0 30px rgba(0, 170, 255, 0.2);
+        }
+
+        /* Controls/Forms */
+        .controls { display: flex; gap: 10px; }
+        .controls input { flex-grow: 1; padding: 10px; border-radius: 5px; border: 1px solid #00aaff; background-color: #222; color: white; }
+        .controls button { padding: 10px 15px; border-radius: 5px; border: none; font-weight: bold; cursor: pointer; transition: background-color 0.3s; }
+        
+        /* Buttons */
+        .btn-play { background-color: #ffcc00; color: black; width: 100%; }
+        .btn-play:hover { background-color: #ffb800; }
+        .btn-add { background-color: #00aaff; color: white; }
+        .btn-add:hover { background-color: #0088cc; }
+
+        /* Playlist Display */
+        .playlist { list-style: none; padding: 0; }
+        .song-item { 
+            display: flex; justify-content: space-between; align-items: center; 
+            padding: 12px 15px; margin-bottom: 5px; border-radius: 5px;
+            background-color: #1a1a1a; 
+            border-left: 5px solid transparent;
+        }
+
+        /* Highlight the current (HEAD) song */
+        .song-item.current-playing {
+            background-color: #2e2e2e;
+            border-left: 5px solid #ffcc00; /* Yellow highlight for current song */
+            font-weight: bold;
+        }
+
+        /* Remove button */
+        .btn-remove { 
+            background: none; border: none; color: #ff0000; font-size: 1.2em; 
+            cursor: pointer; opacity: 0.7; transition: opacity 0.1s; 
+        }
+        .btn-remove:hover { opacity: 1; }
+        
+    </style>
+</head>
+<body>
+    <video autoplay muted loop playsinline id="bg-video">
+        <source src="{{ url_for('static', filename='background.mp4') }}" type="video/mp4" /> 
+        Your browser does not support the video tag.
+    </video>
+
+    <nav>
+        <ul>
+            <li><a href="{{ url_for('index') }}#home">Home</a></li>
+            <li><a href="{{ url_for('index') }}#profile">Profile</a></li>
+            <li><a href="{{ url_for('index') }}#works">Works</a></li>
+            <li><a href="{{ url_for('index') }}#contact">Contact</a></li>
+        </ul>
+    </nav>
+
+    <div id="project-content">
+        <h1>Music Playlist/Queue Manager 🎶</h1>
+        <p style="text-align: center;">A live demonstration of Linked List operations.</p>
+        
+        <form method="POST" action="{{ url_for('playlist_manager') }}" class="controls">
+            <input type="hidden" name="action" value="play_next">
+            <button type="submit" class="btn-play">
+                ▶️Play Next Song
+            </button>
+        </form>
+
+        <h2>Add Song to Queue</h2>
+        <form method="POST" action="{{ url_for('playlist_manager') }}" class="controls">
+            <input type="hidden" name="action" value="add_end">
+            <input type="text" name="title" placeholder="Song Title" required style="flex-grow: 2;">
+            <input type="text" name="artist" placeholder="Artist" required style="flex-grow: 1;">
+            <button type="submit" class="btn-add">Add to End</button>
+        </form>
+        <h2 style="margin-top: 20px;">Insert Song at Specific Position</h2>
+        <form method="POST" action="{{ url_for('playlist_manager') }}" class="controls">
+            <input type="hidden" name="action" value="add_index">
+            
+            <input type="text" name="title_index" placeholder="Song Title" required style="flex-grow: 2;">
+            <input type="text" name="artist_index" placeholder="Artist" required style="flex-grow: 1;">
+            
+            <input 
+                type="number" 
+                name="index_position" 
+                placeholder="Pos #" 
+                required 
+                min="1" 
+                max="{{ songs | length + 1 }}" 
+                style="width: 70px; text-align: center;" 
+            >
+            
+            <button type="submit" class="btn-add">Insert (O(n))</button>
+        </form>
+
+        <h2>Current Playlist ({{ songs | length }} Songs in Queue)</h2>
+        <ul class="playlist">
+            {% if songs | length == 0 %}
+                <p style="color: #c00; font-weight: bold; text-align: center;">Playlist is empty. Add a song above to start the queue!</p>
+            {% else %}
+                {% for song in songs %}
+                    <li class="song-item {% if loop.index == 1 %}current-playing{% endif %}">
+                        <div>
+                            <span style="color: #00aaff;">#{{ loop.index }}</span> &middot; 
+                            <strong>{{ song.title }}</strong> by {{ song.artist }}
+                        </div>
+                        
+                        <form method="POST" action="{{ url_for('playlist_manager') }}" style="margin: 0;">
+                            <input type="hidden" name="action" value="remove_title">
+                            <input type="hidden" name="remove_title" value="{{ song.title }}">
+                            <button type="submit" class="btn-remove" title="Remove {{ song.title }} (O(n))">
+                                ❌
+                            </button>
+                        </form>
+                    </li>
+                {% endfor %}
+            {% endif %}
+        </ul>
+        
+    </div>
+</body>
+</html>
