@@ -69,5 +69,70 @@ def playlist_manager():
         songs=playlist.to_list()
     )
     
+@app.route('/infix-postfix', methods=['GET', 'POST'])
+def infix_postfix_converter():
+    """Handles the Infix-to-Postfix conversion page."""
+    
+    infix_expression = ""
+    postfix_result = ""
+    
+    if request.method == 'POST':
+        # Get data from the form
+        infix_expression = request.form['infix_expression']
+        if infix_expression:
+            # Call our Python function
+            postfix_result = infix_to_postfix(infix_expression)
+            
+    # Re-render the same page, passing in the result
+    return render_template(
+        'infix_postfix.html', 
+        result=postfix_result,
+        infix=infix_expression  # Pass back the original input
+    )
+def infix_to_postfix(expression):
+    """Converts an infix expression to postfix using the Shunting Yard Algorithm."""
+    
+    # Operator precedence mapping
+    precedence = {'+': 1, '-': 1, '*': 2, '/': 2, '^': 3}
+    
+    operator_stack = []
+    postfix_output = []
+    
+    # Clean up expression: add spaces around operators to make tokenizing easy
+    spaced_expression = ""
+    for char in expression:
+        if char in "+-*/^()":
+            spaced_expression += f" {char} "
+        else:
+            spaced_expression += char
+            
+    tokens = spaced_expression.split()
+    
+    for token in tokens:
+        if token.isalnum():  # Operand (e.g., A, B, 10, 5)
+            postfix_output.append(token)
+            
+        elif token == '(':  # Left parenthesis
+            operator_stack.append(token)
+            
+        elif token == ')':  # Right parenthesis
+            while operator_stack and operator_stack[-1] != '(':
+                postfix_output.append(operator_stack.pop())
+            operator_stack.pop()  # Discard the '('
+            
+        else:  # Operator
+            while (operator_stack and 
+                   operator_stack[-1] != '(' and
+                   precedence.get(operator_stack[-1], 0) >= precedence.get(token, 0)):
+                postfix_output.append(operator_stack.pop())
+            operator_stack.append(token)
+            
+    # Pop remaining operators from stack
+    while operator_stack:
+        postfix_output.append(operator_stack.pop())
+        
+    return " ".join(postfix_output)
+
+
 if __name__ == '__main__':
     app.run(debug=True)
